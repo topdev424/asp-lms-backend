@@ -22,25 +22,22 @@ namespace MLMS.Infrastructure.Common.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("MLMS.Domain.Departments.Department", b =>
+            modelBuilder.Entity("CourseMajor", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("AssignedMajorsId")
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.Property<long>("CoursesAssignedToId")
+                        .HasColumnType("bigint");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.HasKey("AssignedMajorsId", "CoursesAssignedToId");
 
-                    b.HasKey("Id");
+                    b.HasIndex("CoursesAssignedToId");
 
-                    b.ToTable("Departments", (string)null);
+                    b.ToTable("CourseMajor");
                 });
 
-            modelBuilder.Entity("MLMS.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("MLMS.Domain.Common.Models.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -65,7 +62,74 @@ namespace MLMS.Infrastructure.Common.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens", (string)null);
+                    b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.CourseAssignments.CourseAssignment", b =>
+                {
+                    b.Property<long>("CourseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MajorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CourseId", "MajorId");
+
+                    b.HasIndex("MajorId");
+
+                    b.ToTable("CourseAssignment", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Courses.Course", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<double>("ExpectedTimeToFinishHours")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("ExpirationMonths")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.ToTable("Course", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Departments.Department", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Department", (string)null);
                 });
 
             modelBuilder.Entity("MLMS.Domain.Files.File", b =>
@@ -92,7 +156,7 @@ namespace MLMS.Infrastructure.Common.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Files", (string)null);
+                    b.ToTable("File", (string)null);
                 });
 
             modelBuilder.Entity("MLMS.Domain.Majors.Major", b =>
@@ -115,7 +179,211 @@ namespace MLMS.Infrastructure.Common.Migrations
 
                     b.HasIndex("DepartmentId");
 
-                    b.ToTable("Majors", (string)null);
+                    b.ToTable("Major", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Questions.Choice", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("QuestionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("Choice", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Questions.Question", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Points")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SectionPartId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SectionPartId");
+
+                    b.ToTable("Question", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.SectionParts.SectionPart", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Index")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MaterialType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PassThresholdPoints")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SectionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FileId");
+
+                    b.HasIndex("SectionId");
+
+                    b.ToTable("SectionPart", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Sections.Section", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CourseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Index")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("Section", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartDone", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SectionPartId")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDone")
+                        .HasColumnType("bit");
+
+                    b.HasKey("UserId", "SectionPartId");
+
+                    b.HasIndex("SectionPartId");
+
+                    b.ToTable("UserSectionPartDone", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartExamState", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SectionPartId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "SectionPartId");
+
+                    b.HasIndex("SectionPartId");
+
+                    b.ToTable("UserSectionPartExamState", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UsersCourses.UserCourse", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("CourseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "CourseId");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("UserCourse", (string)null);
                 });
 
             modelBuilder.Entity("MLMS.Infrastructure.Identity.Models.ApplicationUser", b =>
@@ -232,7 +500,7 @@ namespace MLMS.Infrastructure.Common.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("AspNetUsers", (string)null);
+                    b.ToTable("User", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<int>", b =>
@@ -368,7 +636,22 @@ namespace MLMS.Infrastructure.Common.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("MLMS.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("CourseMajor", b =>
+                {
+                    b.HasOne("MLMS.Domain.Majors.Major", null)
+                        .WithMany()
+                        .HasForeignKey("AssignedMajorsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Domain.Courses.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CoursesAssignedToId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Common.Models.RefreshToken", b =>
                 {
                     b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
                         .WithMany("RefreshTokens")
@@ -381,6 +664,34 @@ namespace MLMS.Infrastructure.Common.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("MLMS.Domain.CourseAssignments.CourseAssignment", b =>
+                {
+                    b.HasOne("MLMS.Domain.Courses.Course", "Course")
+                        .WithMany("Assignments")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Domain.Majors.Major", "Major")
+                        .WithMany("CourseAssignments")
+                        .HasForeignKey("MajorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Major");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Courses.Course", b =>
+                {
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MLMS.Domain.Majors.Major", b =>
                 {
                     b.HasOne("MLMS.Domain.Departments.Department", "Department")
@@ -390,6 +701,117 @@ namespace MLMS.Infrastructure.Common.Migrations
                         .IsRequired();
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Notifications.Notification", b =>
+                {
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Questions.Choice", b =>
+                {
+                    b.HasOne("MLMS.Domain.Questions.Question", "Question")
+                        .WithMany("Choices")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Questions.Question", b =>
+                {
+                    b.HasOne("MLMS.Domain.SectionParts.SectionPart", "SectionPart")
+                        .WithMany("Questions")
+                        .HasForeignKey("SectionPartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SectionPart");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.SectionParts.SectionPart", b =>
+                {
+                    b.HasOne("MLMS.Domain.Files.File", "File")
+                        .WithMany()
+                        .HasForeignKey("FileId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MLMS.Domain.Sections.Section", "Section")
+                        .WithMany("SectionParts")
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("File");
+
+                    b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Sections.Section", b =>
+                {
+                    b.HasOne("MLMS.Domain.Courses.Course", "Course")
+                        .WithMany("Sections")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartDone", b =>
+                {
+                    b.HasOne("MLMS.Domain.SectionParts.SectionPart", "SectionPart")
+                        .WithMany("UserSectionPartStatuses")
+                        .HasForeignKey("SectionPartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SectionPart");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartExamState", b =>
+                {
+                    b.HasOne("MLMS.Domain.SectionParts.SectionPart", "SectionPart")
+                        .WithMany("UserExamStates")
+                        .HasForeignKey("SectionPartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SectionPart");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.UsersCourses.UserCourse", b =>
+                {
+                    b.HasOne("MLMS.Domain.Courses.Course", "Course")
+                        .WithMany("UsersCourses")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
                 });
 
             modelBuilder.Entity("MLMS.Infrastructure.Identity.Models.ApplicationUser", b =>
@@ -473,6 +895,39 @@ namespace MLMS.Infrastructure.Common.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Courses.Course", b =>
+                {
+                    b.Navigation("Assignments");
+
+                    b.Navigation("Sections");
+
+                    b.Navigation("UsersCourses");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Majors.Major", b =>
+                {
+                    b.Navigation("CourseAssignments");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Questions.Question", b =>
+                {
+                    b.Navigation("Choices");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.SectionParts.SectionPart", b =>
+                {
+                    b.Navigation("Questions");
+
+                    b.Navigation("UserExamStates");
+
+                    b.Navigation("UserSectionPartStatuses");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Sections.Section", b =>
+                {
+                    b.Navigation("SectionParts");
                 });
 
             modelBuilder.Entity("MLMS.Infrastructure.Identity.Models.ApplicationUser", b =>
