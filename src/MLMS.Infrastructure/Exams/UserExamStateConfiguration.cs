@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MLMS.Domain.UserSectionParts;
 using MLMS.Infrastructure.Identity.Models;
 
-namespace MLMS.Infrastructure.UserSectionParts;
+namespace MLMS.Infrastructure.Exams;
 
 public class UserExamStateConfiguration : IEntityTypeConfiguration<UserExamState>
 {
