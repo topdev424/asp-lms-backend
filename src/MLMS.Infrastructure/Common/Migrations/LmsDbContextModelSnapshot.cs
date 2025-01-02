@@ -129,6 +129,9 @@ namespace MLMS.Infrastructure.Common.Migrations
                     b.Property<long>("ExamId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Grade")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDone")
                         .HasColumnType("bit");
 
@@ -448,6 +451,9 @@ namespace MLMS.Infrastructure.Common.Migrations
                     b.Property<DateTime?>("FinishedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -752,7 +758,7 @@ namespace MLMS.Infrastructure.Common.Migrations
             modelBuilder.Entity("MLMS.Domain.ExamSessions.ExamSession", b =>
                 {
                     b.HasOne("MLMS.Domain.Exams.Exam", "Exam")
-                        .WithMany()
+                        .WithMany("ExamSessions")
                         .HasForeignKey("ExamId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1021,6 +1027,8 @@ namespace MLMS.Infrastructure.Common.Migrations
 
             modelBuilder.Entity("MLMS.Domain.Exams.Exam", b =>
                 {
+                    b.Navigation("ExamSessions");
+
                     b.Navigation("Questions");
 
                     b.Navigation("SectionPart")
