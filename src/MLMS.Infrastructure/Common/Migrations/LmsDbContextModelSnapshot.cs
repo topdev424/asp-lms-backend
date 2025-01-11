@@ -76,7 +76,7 @@ namespace MLMS.Infrastructure.Common.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("CreatedById")
+                    b.Property<int?>("CreatedById")
                         .HasColumnType("int");
 
                     b.Property<double>("ExpectedTimeToFinishHours")
@@ -751,8 +751,7 @@ namespace MLMS.Infrastructure.Common.Migrations
                     b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
                         .WithMany()
                         .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("MLMS.Domain.ExamSessions.ExamSession", b =>
