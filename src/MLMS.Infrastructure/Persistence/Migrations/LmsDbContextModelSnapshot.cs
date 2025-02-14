@@ -57,6 +57,9 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ExpirationMonths")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
