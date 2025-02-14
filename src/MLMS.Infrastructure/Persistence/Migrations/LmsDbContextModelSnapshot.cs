@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using MLMS.Infrastructure.Persistence;
 
 #nullable disable
 
@@ -22,29 +21,6 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
-
-            modelBuilder.Entity("MLMS.Domain.Common.Models.RefreshToken", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("Expiration")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("RefreshToken", (string)null);
-                });
 
             modelBuilder.Entity("MLMS.Domain.CourseAssignments.CourseAssignment", b =>
                 {
@@ -188,9 +164,6 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Property<int>("PassThresholdPoints")
                         .HasColumnType("int");
 
-                    b.Property<long>("SectionPartId")
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
                     b.ToTable("Exam", (string)null);
@@ -249,6 +222,24 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.ToTable("Question", (string)null);
                 });
 
+            modelBuilder.Entity("MLMS.Domain.Exams.UserExamState", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("ExamId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "ExamId");
+
+                    b.HasIndex("ExamId");
+
+                    b.ToTable("UserExamState", (string)null);
+                });
+
             modelBuilder.Entity("MLMS.Domain.Files.File", b =>
                 {
                     b.Property<Guid>("Id")
@@ -274,6 +265,29 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("File", (string)null);
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Identity.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("Expiration")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshToken", (string)null);
                 });
 
             modelBuilder.Entity("MLMS.Domain.Majors.Major", b =>
@@ -400,25 +414,7 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.ToTable("Section", (string)null);
                 });
 
-            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserExamState", b =>
-                {
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<long>("ExamId")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.HasKey("UserId", "ExamId");
-
-                    b.HasIndex("ExamId");
-
-                    b.ToTable("UserExamState", (string)null);
-                });
-
-            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartDone", b =>
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPart", b =>
                 {
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -426,14 +422,14 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Property<long>("SectionPartId")
                         .HasColumnType("bigint");
 
-                    b.Property<bool>("IsDone")
-                        .HasColumnType("bit");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.HasKey("UserId", "SectionPartId");
 
                     b.HasIndex("SectionPartId");
 
-                    b.ToTable("UserSectionPartDone", (string)null);
+                    b.ToTable("UserSectionPart", (string)null);
                 });
 
             modelBuilder.Entity("MLMS.Domain.UsersCourses.UserCourse", b =>
@@ -488,6 +484,9 @@ namespace MLMS.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Gender")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -573,15 +572,6 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Role", (string)null);
-                });
-
-            modelBuilder.Entity("MLMS.Domain.Common.Models.RefreshToken", b =>
-                {
-                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
-                        .WithMany("RefreshTokens")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("MLMS.Domain.CourseAssignments.CourseAssignment", b =>
@@ -682,6 +672,32 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Navigation("Image");
                 });
 
+            modelBuilder.Entity("MLMS.Domain.Exams.UserExamState", b =>
+                {
+                    b.HasOne("MLMS.Domain.Exams.Exam", "Exam")
+                        .WithMany("UserExamStates")
+                        .HasForeignKey("ExamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Exam");
+                });
+
+            modelBuilder.Entity("MLMS.Domain.Identity.Models.RefreshToken", b =>
+                {
+                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("MLMS.Domain.Majors.Major", b =>
                 {
                     b.HasOne("MLMS.Domain.Departments.Department", "Department")
@@ -705,7 +721,7 @@ namespace MLMS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("MLMS.Domain.SectionParts.SectionPart", b =>
                 {
                     b.HasOne("MLMS.Domain.Exams.Exam", "Exam")
-                        .WithOne("SectionPart")
+                        .WithOne()
                         .HasForeignKey("MLMS.Domain.SectionParts.SectionPart", "ExamId")
                         .OnDelete(DeleteBehavior.Cascade);
 
@@ -738,24 +754,7 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Navigation("Course");
                 });
 
-            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserExamState", b =>
-                {
-                    b.HasOne("MLMS.Domain.Exams.Exam", "Exam")
-                        .WithMany("UserExamStates")
-                        .HasForeignKey("ExamId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MLMS.Infrastructure.Identity.Models.ApplicationUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Exam");
-                });
-
-            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPartDone", b =>
+            modelBuilder.Entity("MLMS.Domain.UserSectionParts.UserSectionPart", b =>
                 {
                     b.HasOne("MLMS.Domain.SectionParts.SectionPart", "SectionPart")
                         .WithMany("UserSectionPartStatuses")
@@ -835,9 +834,6 @@ namespace MLMS.Infrastructure.Persistence.Migrations
                     b.Navigation("ExamSessions");
 
                     b.Navigation("Questions");
-
-                    b.Navigation("SectionPart")
-                        .IsRequired();
 
                     b.Navigation("UserExamStates");
                 });
